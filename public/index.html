@@ -37,7 +37,16 @@ input,select,textarea{background:#000;color:#fff;border:1px solid #555;border-ra
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kpi .card{margin:0}.kpi strong{display:block;font-size:24px}
 #bar{text-align:right}#dlg{position:fixed;inset:0;background:#000d;z-index:5;overflow:auto;padding:14px;display:none}#dlg>div{max-width:520px;margin:auto}
 footer{text-align:center;color:var(--m);padding:24px;font-style:italic;text-transform:uppercase}
-#acceso{max-width:360px;margin:60px auto;padding:0 14px}#acceso input{width:100%;margin-bottom:10px}#acceso .err{color:#ff6b6b;min-height:20px;font-size:13px;margin:8px 0}#acceso a{color:var(--m);font-size:13px}
+#acceso:not([hidden]){min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#fac{width:100%;max-width:440px;background:var(--c);border:1px solid var(--l);border-top:4px solid var(--r);border-radius:16px;padding:34px 30px 28px;text-align:center}
+#fac img{width:112px;height:112px;object-fit:contain;border-radius:22px;display:block;margin:0 auto 6px}
+#fac h1{margin:0;color:var(--r);font-size:40px;line-height:1.05;text-transform:uppercase;font-style:italic;letter-spacing:.5px}
+#fac .sub{color:var(--m);font-size:14px;margin:6px 0 24px}
+#fac input{width:100%;margin-bottom:12px;padding:15px 16px;font-size:17px;border-radius:10px;text-align:left}
+#fac .btn{width:100%;padding:15px;font-size:17px;border-radius:26px;margin-top:4px}
+#fac .pw .btn{width:auto;position:absolute;right:6px;top:6px;padding:8px 14px;font-size:13px;margin:0}
+#fac .err{color:#ff6b6b;min-height:22px;font-size:14px;margin:12px 0 6px}
+#fac a{color:var(--m);font-size:14px}
 #carga{text-align:center;color:var(--m);padding:40px 14px}
 .pw{position:relative}.pw .btn{position:absolute;right:4px;top:4px;padding:5px 10px;font-weight:400}
 </style></head><body>
@@ -222,7 +231,7 @@ addEventListener("hashchange",()=>{render();el("nav").scrollIntoView()});
 /* ---------- ingreso (solo /admin.html) ---------- */
 function acceso(msg,formulario=true){
  el("app").hidden=true;el("carga").hidden=true;const a=el("acceso");a.hidden=false;
- a.innerHTML=`<form id="fac"><h2>Administrador</h2>${formulario?`<input id="au" autocomplete="username" autocapitalize="none" placeholder="Usuario" required><div class="pw"><input id="ap" type="password" autocomplete="current-password" placeholder="Contraseña" required><button type="button" class="btn off" id="ver">Ver</button></div><button class="btn">Entrar</button>`:""}<div class="err" id="aerr">${esc(msg||"")}</div><a href="/">Ver la página pública</a></form>`;
+ a.innerHTML=`<form id="fac"><img src="/assets/logo-relampago.png" alt=""><h1>Relámpago</h1><div class="sub">Torneo #12 · Puerto Boyacá<br>Acceso de administrador</div>${formulario?`<input id="au" autocomplete="username" autocapitalize="none" placeholder="Usuario" required><div class="pw"><input id="ap" type="password" autocomplete="current-password" placeholder="Contraseña" required><button type="button" class="btn off" id="ver">Ver</button></div><button class="btn">Entrar</button>`:""}<div class="err" id="aerr">${esc(msg||"")}</div><a href="/">Ver la página pública</a></form>`;
  el("ver").onclick=()=>{const i=el("ap");i.type=i.type=="password"?"text":"password"};
  el("fac").onsubmit=async e=>{e.preventDefault();const r=el("aerr");r.textContent="Entrando…";
   try{await NUBE.entrar(el("au").value.trim(),el("ap").value);location.reload()}
