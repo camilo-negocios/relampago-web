@@ -25,9 +25,12 @@ la página pública muestra el calendario sin resultados y `/admin.html` avisa q
 Cada deploy de Netlify gasta créditos: agrupar cambios. No tocar registros DNS existentes.
 
 ## Estado (11 de diciembre de 2026)
-- Código listo y probado en local con un simulador de Firebase (público solo lectura, admin con edición, 18 resultados de
-  prueba con tablas, terceros y cruces correctos). **Falta:** crear el proyecto de Firebase, pegar su configuración,
-  publicar reglas, crear usuario y rol, y desplegar (ver `PUBLICAR.md`).
+- En línea: https://relampago.totalsportcolombia.com (`/admin.html`). Netlify `relampago-2026` (equipo Total Sport Colombia,
+  despliegue automático desde GitHub `camilo-negocios/relampago-web`, privado, llave `~/.ssh/relampago_deploy`).
+- Firebase `relampago-2026-4804b`: reglas publicadas, usuario `administrador` (`administrador@relampago.local`) con su
+  documento en `roles`. Los datos viven en Firestore; no hay copia local.
+- GoDaddy: solo se agregó el CNAME `relampago` → `relampago-2026.netlify.app`.
+- Verificado desde fuera: lectura pública 200, escritura sin sesión 403, `/admin.html` con `noindex` y sin caché.
 - Pendientes con el organizador: número del torneo (#12 vs #2), puntuación 3-1-0, penales en eliminación, nóminas,
   patrocinadores, enlaces de transmisión, fecha y hora de la fase final, quién administra la página.
 - Primer partido: 11 de diciembre, 8:00 p. m. Último de grupos: 12 de diciembre, 9:00 p. m.
