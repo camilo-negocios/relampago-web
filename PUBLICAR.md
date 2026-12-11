@@ -1,8 +1,8 @@
 # Poner el Torneo Relámpago en línea
 
 Resultado:
-- **Público:** `https://TU-DOMINIO/` → solo lectura, en vivo, sin ningún botón ni pista de administración.
-- **Administrador:** `https://TU-DOMINIO/admin.html` → pide usuario y contraseña. Es el único que puede editar.
+- **Público:** `https://relampago.totalsportcolombia.com/` → solo lectura, en vivo, sin ningún botón ni pista de administración.
+- **Administrador:** `https://relampago.totalsportcolombia.com/admin.html` → pide usuario y contraseña. Es el único que puede editar.
 
 > ¿Hay afán? Con los pasos 1 a 3 la página ya queda en `https://TU-SITIO.netlify.app`. El dominio propio (paso 4) se puede
 > agregar después sin perder nada.
@@ -32,12 +32,10 @@ Resultado:
 3. Firebase → Authentication → Settings → **Authorized domains** → agregar `TU-SITIO.netlify.app`.
 
 ## 4. Dominio propio
-1. Netlify → Domain management → Add a domain → el dominio o subdominio elegido.
-2. En el proveedor del dominio, **agregar** el registro que Netlify indica (CNAME para un subdominio). No tocar los demás.
+1. Netlify → Domain management → Add a domain → `relampago.totalsportcolombia.com`.
+2. GoDaddy (DNS de totalsportcolombia.com) → **agregar** un CNAME: nombre `relampago`, valor `TU-SITIO.netlify.app`. No tocar los demás registros.
 3. Esperar a que Netlify lo marque correcto; el HTTPS sale solo (si no: HTTPS → Provision certificate).
-4. Firebase → Authentication → Settings → **Authorized domains** → agregar el dominio.
-5. En `public/index.html` cambiar `https://DOMINIO/og.jpg` por la dirección real (es la imagen que sale al compartir el
-   enlace por WhatsApp). Subir el cambio con `git push`.
+4. Firebase → Authentication → Settings → **Authorized domains** → agregar `relampago.totalsportcolombia.com`.
 
 ## 5. Prueba final
 - Celular sin sesión en `/`: se ven tablas y partidos; no hay botones de edición ni se menciona la palabra "admin".

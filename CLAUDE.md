@@ -29,6 +29,6 @@ Cada deploy de Netlify gasta créditos: agrupar cambios. No tocar registros DNS 
   prueba con tablas, terceros y cruces correctos). **Falta:** crear el proyecto de Firebase, pegar su configuración,
   publicar reglas, crear usuario y rol, y desplegar (ver `PUBLICAR.md`).
 - Pendientes con el organizador: número del torneo (#12 vs #2), puntuación 3-1-0, penales en eliminación, nóminas,
-  patrocinadores, enlaces de transmisión, fecha y hora de la fase final, dominio y quién administra.
+  patrocinadores, enlaces de transmisión, fecha y hora de la fase final, quién administra la página.
 - Primer partido: 11 de diciembre, 8:00 p. m. Último de grupos: 12 de diciembre, 9:00 p. m.
 - Falta (del prototipo): exportar tablas como imagen y comparador de equipos.
