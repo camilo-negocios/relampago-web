@@ -1,0 +1,34 @@
+# CLAUDE.md · Torneo Relámpago #12 · Puerto Boyacá
+
+Texto visible y respuestas en español de Colombia. Publicación: `PUBLICAR.md`. Reglas del torneo: `../entrega/BRIEF.md`.
+
+## Arquitectura (sin build)
+- `public/index.html` = toda la página (fuente de verdad del diseño y de la lógica: `table()`, `sides()`, `thirds()`,
+  `result()`, `strips()`, `editMatch()`). `public/nube.js` = único acceso a Firebase. `public/firebase-config.js` = claves web.
+- `../entrega/referencia/index.html` es el prototipo original hecho como artefacto de Claude: solo referencia.
+- `/` es público y **siempre solo lectura**: no carga el módulo de login, `canEdit` y `admin` quedan en `false`, sin botones ni pistas.
+- `/admin.html` (`/admin`) pide usuario y contraseña. Es administrador quien tenga `roles/{uid}.role == "admin"`.
+  No hay otros roles, ni PIN, ni votación.
+- Datos (Firestore, una colección por tipo): `partidos/{p0..p17,c1..c4,s1,s2,t,f}`, `equipos/{A0..C3}`, `sponsors/{id}`,
+  `config/general` (`tx`, `novedades`, `ocultas`). Lo calculado (tablas, cruces, goleadores…) no se guarda.
+- Goles y tarjetas se guardan como objetos `{0,1,2}` porque Firestore no admite arreglos anidados (`pack()`).
+- Logos de patrocinadores: se reducen en el navegador (`logo()`) y se guardan como data-URL en `sponsors/{id}.img` (< 250 KB).
+- **La seguridad real es `firestore.rules`**; si cambian hay que publicarlas a mano en la consola de Firebase.
+  La página nunca decide quién escribe.
+- Mantener: `esc()` en todo texto escrito por personas, solo enlaces `https://`, validar imágenes.
+
+## Probar
+`node servir.mjs` → http://localhost:8000 y `/admin.html`. Mientras `public/firebase-config.js` diga `REEMPLAZAR`,
+la página pública muestra el calendario sin resultados y `/admin.html` avisa que falta conectar Firebase.
+
+## Cuidado
+Cada deploy de Netlify gasta créditos: agrupar cambios. No tocar registros DNS existentes.
+
+## Estado (11 de diciembre de 2026)
+- Código listo y probado en local con un simulador de Firebase (público solo lectura, admin con edición, 18 resultados de
+  prueba con tablas, terceros y cruces correctos). **Falta:** crear el proyecto de Firebase, pegar su configuración,
+  publicar reglas, crear usuario y rol, y desplegar (ver `PUBLICAR.md`).
+- Pendientes con el organizador: número del torneo (#12 vs #2), puntuación 3-1-0, penales en eliminación, nóminas,
+  patrocinadores, enlaces de transmisión, fecha y hora de la fase final, dominio y quién administra.
+- Primer partido: 11 de diciembre, 8:00 p. m. Último de grupos: 12 de diciembre, 9:00 p. m.
+- Falta (del prototipo): exportar tablas como imagen y comparador de equipos.

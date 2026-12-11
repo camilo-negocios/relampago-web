@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Un usuario es administrador solo si existe roles/{su uid} con role == 'admin'.
+    // Ese documento se crea a mano en la consola de Firebase; la página no puede crearlo.
+    function esAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Todo lo que ve el público se lee sin sesión; solo el administrador escribe.
+    match /partidos/{id} {
+      allow read: if true;
+      allow write: if esAdmin() && id.matches('p([0-9]|1[0-7])|c[1-4]|s[12]|t|f');
+    }
+    match /equipos/{id} {
+      allow read: if true;
+      allow write: if esAdmin() && id.matches('[ABC][0-3]');
+    }
+    match /config/{id} {
+      allow read: if true;
+      allow write: if esAdmin() && id == 'general';
+    }
+    match /sponsors/{id} {
+      allow read: if true;
+      allow delete: if esAdmin();
+      allow create, update: if esAdmin()
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80
+        && (!('img' in request.resource.data)
+            || (request.resource.data.img is string && request.resource.data.img.size() < 300000));
+    }
+
+    // Roles: cada quien puede leer el suyo; nadie los escribe desde la página.
+    match /roles/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

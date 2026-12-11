@@ -1,0 +1,22 @@
+# Solo se publica la carpeta public (la documentación y las reglas quedan fuera).
+[build]
+  publish = "public"
+
+# /admin.html y /admin son la misma página; nube.js reconoce la dirección y pide usuario.
+[[redirects]]
+  from = "/admin.html"
+  to = "/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "no-store"
