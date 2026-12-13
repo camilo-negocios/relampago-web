@@ -31,6 +31,9 @@ service cloud.firestore {
       allow delete: if esAdmin();
       allow create, update: if esAdmin()
         && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80
+        && (!('url' in request.resource.data)
+            || (request.resource.data.url is string && request.resource.data.url.size() <= 300
+                && (request.resource.data.url == '' || request.resource.data.url.matches('https://[^ ]+'))))
         && (!('img' in request.resource.data)
             || (request.resource.data.img is string && request.resource.data.img.size() < 300000));
     }

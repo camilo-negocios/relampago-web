@@ -9,7 +9,7 @@ Texto visible y respuestas en español de Colombia. Publicación: `PUBLICAR.md`.
 - `/` es público y **siempre solo lectura**: no carga el módulo de login, `canEdit` y `admin` quedan en `false`, sin botones ni pistas.
 - `/admin.html` (`/admin`) pide usuario y contraseña. Es administrador quien tenga `roles/{uid}.role == "admin"`.
   No hay otros roles, ni PIN, ni votación.
-- Datos (Firestore, una colección por tipo): `partidos/{p0..p17,c1..c4,s1,s2,t,f}`, `equipos/{A0..C3}` (`nombre`, `jugadores`, `sorteo`; el nombre solo cambia lo que se ve: `G0` = origen, `G` = vigente, se pinta siempre con `esc()`), `sponsors/{id}`,
+- Datos (Firestore, una colección por tipo): `partidos/{p0..p17,c1..c4,s1,s2,t,f}`, `equipos/{A0..C3}` (`nombre`, `jugadores`, `sorteo`; el nombre solo cambia lo que se ve: `G0` = origen, `G` = vigente, se pinta siempre con `esc()`), `sponsors/{id}` (`nombre`, `url` = red social o sitio, `img`; se edita con merge sin volver a subir el logo; `net()` deduce la red del enlace),
   `config/general` (`tx`, `novedades`, `ocultas`). Lo calculado (tablas, cruces, goleadores…) no se guarda.
 - Goles y tarjetas se guardan como objetos `{0,1,2}` porque Firestore no admite arreglos anidados (`pack()`).
 - Logos de patrocinadores: se reducen en el navegador (`logo()`) y se guardan como data-URL en `sponsors/{id}.img` (< 250 KB).

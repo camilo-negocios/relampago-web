@@ -49,7 +49,7 @@ Resultado:
 |---|---|---|
 | Tablas, partidos, fase final, goleadores, valla, nóminas, estadísticas, novedades, reglamento | Ver | Ver y editar |
 | Resultados, goles, tarjetas, penales, MVP, fecha y hora, transmisión | No | Sí |
-| Nombre de cada equipo, nóminas, patrocinadores, novedades, enlace general, secciones visibles | No | Sí |
+| Nombre de cada equipo, nóminas, patrocinadores (y el enlace de su red social, sin volver a subir el logo), novedades, enlace general, secciones visibles | No | Sí |
 
 ## A tener en cuenta
 - **Los resultados no requieren publicar en Netlify:** se guardan en Firebase y aparecen al instante. Solo los cambios de

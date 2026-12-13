@@ -21,7 +21,7 @@
 @keyframes mv{to{transform:translateX(calc(-50% - 5px))}}
 @media(prefers-reduced-motion:reduce){.mq{overflow-x:auto}.mq>div{animation:none!important}}
 .tk{background:var(--c);border:1px solid var(--l);border-radius:8px;padding:7px 12px;font-size:12px;white-space:nowrap}.tk b{color:var(--r)}.tk.on{border-color:var(--r)}
-.sp{width:104px;text-align:center;font-size:11px;color:var(--m);text-decoration:none}.sp i,.sp img{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 4px;border-radius:50%;font-style:normal;font-size:24px}.sp i{border:2px dashed var(--l)}.sp img{object-fit:contain;background:#fff;padding:6px}
+.sp .net{color:var(--r);font-size:10px}.sp{width:104px;text-align:center;font-size:11px;color:var(--m);text-decoration:none}.sp i,.sp img{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 4px;border-radius:50%;font-style:normal;font-size:24px}.sp i{border:2px dashed var(--l)}.sp img{object-fit:contain;background:#fff;padding:6px}
 nav{position:sticky;top:0;background:#000;display:flex;gap:6px;overflow-x:auto;padding:10px;border-bottom:2px solid var(--r);z-index:2}
 nav a{white-space:nowrap;color:#fff;text-decoration:none;padding:7px 13px;border-radius:20px;background:var(--c)}nav a.on{background:var(--r);font-weight:700}
 .wrap{max-width:1100px;margin:auto;padding:12px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 300px}}
@@ -87,6 +87,10 @@ const roster=t=>((DB.equipos[t]||{}).jugadores||[]);
 const tname=t=>G[t[0]][t[1]];
 const when=id=>{const m=id[0]=="p"?BASE[+id.slice(1)]:["",""];const d=P_(id).fecha||m[0],h=P_(id).hora||m[1];let s="Fecha por definir";if(d){const x=new Date(d+"T12:00");s=x.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long"})}if(h){const[a,b]=h.split(":");s+=" · "+((+a%12)||12)+":"+b+(+a<12?" a. m.":" p. m.")}return{d,h,s}};
 const groupIds=g=>BASE.map((m,i)=>[m,"p"+i]).filter(x=>x[0][2]==g).map(x=>x[1]);
+const spImg=s=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(s.img||"")?s.img:"";
+const NETS=[["instagram.com","Instagram"],["facebook.com","Facebook"],["fb.com","Facebook"],["fb.me","Facebook"],["tiktok.com","TikTok"],["youtube.com","YouTube"],["youtu.be","YouTube"],["twitter.com","X"],["x.com","X"],["wa.me","WhatsApp"],["whatsapp.com","WhatsApp"],["linkedin.com","LinkedIn"],["t.me","Telegram"]];
+/* nombre de la red social según el enlace; cualquier otro https se llama "Sitio web" */
+const net=u=>{try{const h=new URL(u).hostname.replace(/^(www|m)\./,"");return(NETS.find(([d])=>h==d||h.endsWith("."+d))||[0,"Sitio web"])[1]}catch(e){return""}};
 const cardPts={am:1,az:3,ro:5};
 
 function stats(g){
@@ -139,7 +143,7 @@ estadisticas:["Estadísticas",()=>{const t=totals(),s=scorers()[0];return `<h2>E
 novedades:["Novedades",()=>`<h2>Novedades</h2>${news().map((n,i)=>`<div class="card">${esc(n)}${admin?` <button class="btn off" data-delnews="${i}">Quitar</button>`:""}</div>`).join("")||'<div class="card">Aún no hay novedades publicadas.</div>'}`],
 reglamento:["Reglamento y documentos",()=>`<h2>Reglamento y documentos</h2><div class="card">• 3 grupos de 4 equipos, todos contra todos.<br>• 3 puntos por victoria, 1 por empate, 0 por derrota.<br>• Clasifican a cuartos los 2 primeros de cada grupo y los 2 mejores terceros.<br>• Desde cuartos, eliminación directa.</div>${tiebreak}`],
 admin:["⚙️ Ajustes",()=>`<h2>Ajustes</h2><div class="card"><b>Secciones que ve el público</b>${Object.keys(P).filter(i=>i!="admin").map(i=>[i,P[i][0]]).concat(Object.entries(BLOCKS)).map(([i,n])=>`<label style="font-size:14px;color:#fff"><input type="checkbox" data-sec="${i}" ${hidden(i)?"":"checked"}> ${n}</label>`).join("")}<p class="note">Se guarda al marcar o desmarcar. MVP aparece solo cuando hay al menos uno.</p></div><div class="card"><label for="tx">Enlace general de la transmisión (https://)</label><input id="tx" style="width:100%" value="${esc((DB.config.general||{}).tx||"")}"><br><br><button class="btn" data-act="tx">Guardar enlace</button></div>
-<div class="card"><b>Patrocinadores</b><label for="spn">Nombre</label><input id="spn"><label for="spu">Enlace (opcional, https://)</label><input id="spu"><label for="spf">Logo</label><input id="spf" type="file" accept="image/*"><br><br><button class="btn" data-act="sp">Subir patrocinador</button>${Object.entries(DB.sponsors).map(([id,s])=>`<div class="line">${esc(s.nombre)} <button class="btn off" data-delsp="${esc(id)}">Quitar</button></div>`).join("")}</div>
+<div class="card"><b>Patrocinadores</b><label for="spn">Nombre</label><input id="spn"><label for="spu">Enlace de red social o sitio (opcional, https://)</label><input id="spu"><label for="spf">Logo</label><input id="spf" type="file" accept="image/*"><br><br><button class="btn" data-act="sp">Subir patrocinador</button>${Object.entries(DB.sponsors).map(([id,s])=>`<div class="line" style="border-top:1px solid var(--l);padding-top:8px;margin-top:10px">${spImg(s)?`<img src="${spImg(s)}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:contain;background:#fff">`:""}<span style="flex:1;min-width:140px"><b>${esc(s.nombre)}</b><br><small style="color:var(--m)">${url(s.url)?esc(net(s.url))+" · "+esc(s.url):"Sin enlace"}</small></span><button class="btn" data-editsp="${esc(id)}">✏️ Editar</button><button class="btn off" data-delsp="${esc(id)}">Quitar</button></div>`).join("")}</div>
 <div class="card"><label for="nw">Publicar novedad</label><textarea id="nw" style="min-height:70px"></textarea><button class="btn" data-act="nw">Publicar</button></div><div id="msg" class="note"></div>`]};
 ["A","B","C"].forEach(g=>P["grupo-"+g.toLowerCase()][1]=()=>`<h2>Tabla de posiciones · Grupo ${g}</h2>${tbl(g)}<h2>Partidos del Grupo ${g}</h2>${order(groupIds(g)).map(gm).join("")}`);
 function aside(){const next=order(IDS).filter(id=>!done(id)).slice(0,5),t=totals(),s=scorers()[0];return (hidden("b-proximos")?"":`<h2>Próximos partidos</h2><div class="card">${next.map(id=>`<p><small>${when(id).s}</small><br><b>${esc(sides(id)[0].n)}</b> vs <b>${esc(sides(id)[1].n)}</b></p>`).join("")}</div>`)+(hidden("b-datos")?"":`<h2>Datos destacados</h2>${kpi([["Goleador",s?s[3]:"–",s?s[1]:"Por definir"],["Goles del torneo",t.g,t.pj+" partidos"]])}`)}
@@ -152,18 +156,21 @@ function strips(){
  marquee("tick",(show.length?show:IDS).map(id=>{const[a,b]=sides(id);return `<div class="tk ${st(id)=="vivo"?"on":""}">${tag(id)} ${esc(a.n)} <b>${st(id)=="prog"?"vs":score(id).join("-")}</b> ${esc(b.n)} · ${when(id).s}</div>`}),35);
  const heads=lv.length?lv:rest.slice(0,1);
  el("live").innerHTML=heads.map(id=>{const[a,b]=sides(id);return `<div class="card" style="text-align:center;border-color:var(--r)">${tag(id)} <b>${esc(a.n)} ${lv.length?score(id).join(" - "):"vs"} ${esc(b.n)}</b><br><small>${when(id).s}</small>${watch(id)?"<br><br>"+watch(id):""}</div>`}).join("");
- const sp=Object.values(DB.sponsors).map(s=>{const img=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(s.img||"")?`<img src="${s.img}" alt="">`:`<i>${esc((s.nombre||"?")[0])}</i>`;return url(s.url)?`<a class="sp" href="${url(s.url)}" target="_blank" rel="noopener">${img}${esc(s.nombre)}</a>`:`<div class="sp">${img}${esc(s.nombre)}</div>`});
+ const sp=Object.values(DB.sponsors).map(s=>{const img=spImg(s)?`<img src="${spImg(s)}" alt="">`:`<i>${esc((s.nombre||"?")[0])}</i>`;return url(s.url)?`<a class="sp" href="${url(s.url)}" target="_blank" rel="noopener">${img}${esc(s.nombre)}<br><b class="net">${esc(net(s.url))} ↗</b></a>`:`<div class="sp">${img}${esc(s.nombre)}</div>`});
  el("spsec").hidden=!sp.length;if(sp.length)marquee("sp",sp,18,sp.length<4);
 }
 const BLOCKS={"b-cinta":"Cinta de partidos","b-destacado":"Partido destacado / en vivo","b-sponsors":"Patrocinadores","b-proximos":"Próximos partidos","b-datos":"Datos destacados"};
 const hidden=i=>((DB.config.general||{}).ocultas||[]).includes(i);
 const tabs=()=>Object.keys(P).filter(i=>i=="admin"?admin:admin||(!hidden(i)&&(i!="mvp"||mvps().length)));
 function current(){const h=location.hash.slice(1),t=tabs();return t.includes(h)?h:t[0]}
+let spSig="";
 function render(keep){
  const k=current();
  el("bar").innerHTML=canEdit?`<span class="note">Administrador</span> <button class="btn ${admin?"off":""}" data-act="mode">${admin?"👁 Ver como público":"✏️ Volver a editar"}</button> <button class="btn off" data-act="logout">Salir</button>`:dbState=="error"?'<span class="note">No se pudieron actualizar los resultados. Revisa la señal; se reintenta sola.</span>':"";
  el("nav").innerHTML=tabs().map(i=>`<a href="#${i}" class="${i==k?"on":""}">${P[i][0]}${admin&&hidden(i)?" 🚫":""}</a>`).join("");
- if(!(keep&&k=="admin"&&el("tx")))el("main").innerHTML=k?P[k][1]():"";
+ /* Ajustes no se repinta con cada cambio (borraría lo que se está escribiendo), salvo que cambien los patrocinadores */
+ const sg=JSON.stringify(Object.entries(DB.sponsors).map(([i,x])=>[i,x.nombre,x.url,(x.img||"").length]));
+ if(!(keep&&k=="admin"&&el("tx")&&sg==spSig)){el("main").innerHTML=k?P[k][1]():"";spSig=sg}
  el("side").innerHTML=aside();strips();
  el("tick").parentElement.hidden=hidden("b-cinta");el("live").hidden=hidden("b-destacado");if(hidden("b-sponsors"))el("spsec").hidden=true;
  const a=el("nav").querySelector(".on");if(a)el("nav").scrollLeft=a.offsetLeft-60;
@@ -187,6 +194,14 @@ function drawMatch(){const id=editing,sd=sides(id),ko=id[0]!="p";
  <label>Fecha y hora</label><div class="line"><input type="date" data-k="fecha" value="${esc(D.fecha)}"><input type="time" data-k="hora" value="${esc(D.hora)}"></div>
  <label style="font-size:14px;color:#fff"><input type="checkbox" data-tx="1" ${D.tx?"checked":""}> Este partido se transmite</label>${D.tx?`<label>Enlace de la transmisión (https://). Si lo dejas vacío se usa el enlace general.</label><input data-k="link" value="${esc(D.link)}" style="width:100%">`:""}
  <div class="line" style="margin-top:14px"><button class="btn" data-act="saveM">Guardar</button><button class="btn off" data-act="close">Cancelar</button></div><div id="err" class="note"></div>`;el("dlg").style.display="block"}
+let editSp=null;
+function editSponsor(id){editSp=id;const s=DB.sponsors[id]||{};
+ el("box").innerHTML=`<h2>Editar patrocinador</h2>${spImg(s)?`<img src="${spImg(s)}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:contain;background:#fff;display:block;margin:0 auto 6px">`:""}
+ <label for="en">Nombre</label><input id="en" maxlength="80" value="${esc(s.nombre||"")}" style="width:100%">
+ <label for="eu">Enlace de red social o sitio (https://). Vacío = sin enlace</label><input id="eu" value="${esc(s.url||"")}" placeholder="https://www.instagram.com/su_marca" style="width:100%">
+ <p class="note" id="enet">${url(s.url)?"Detectado: "+esc(net(s.url)):"Pega el enlace del perfil: Instagram, Facebook, TikTok, YouTube, WhatsApp o su página."}</p>
+ <label for="ef">Cambiar el logo (opcional; si no eliges nada se queda el actual)</label><input id="ef" type="file" accept="image/*">
+ <div class="line" style="margin-top:14px"><button class="btn" data-act="saveSp">Guardar</button><button class="btn off" data-act="close">Cancelar</button></div><div id="err" class="note"></div>`;el("dlg").style.display="block"}
 function editTeam(t){editing=t;el("box").innerHTML=`<h2>${esc(tname(t))}</h2><label for="nm">Nombre del equipo (máx. 40 letras)</label><input id="nm" maxlength="40" value="${esc(tname(t))}" placeholder="${esc(G0[t[0]][t[1]])}" style="width:100%"><p class="note">Si lo dejas vacío vuelve a "${esc(G0[t[0]][t[1]])}". Cambia en todas las tablas y partidos.</p><label>Jugadores, uno por línea (ej.: 10 Juan Pérez)</label><textarea id="ro">${esc(roster(t).join("\n"))}</textarea><label>O carga un archivo .txt o .csv</label><input type="file" id="rf" accept=".txt,.csv"><label>Puesto en sorteo (solo si queda un empate total)</label><input type="number" min="1" id="so" value="${num((DB.equipos[t]||{}).sorteo)||""}" style="width:90px"><div class="line" style="margin-top:14px"><button class="btn" data-act="saveT">Guardar</button><button class="btn off" data-act="close">Cancelar</button></div><div id="err" class="note"></div>`;el("dlg").style.display="block"}
 const MSG={"permission-denied":"tu sesión no tiene permiso de administrador; vuelve a entrar","unauthenticated":"la sesión venció; vuelve a entrar"};
 async function write(fn,out="err"){const say=t=>{const e=el(out);if(e)e.textContent=t};
@@ -208,7 +223,8 @@ async function logo(f){
  if(d.length>200000){x.globalCompositeOperation="destination-over";x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);d=c.toDataURL("image/jpeg",.85)}
  if(d.length>250000)throw new Error("el logo es demasiado pesado; usa uno más simple");
  return d}
-document.addEventListener("input",e=>{const k=e.target.dataset.k;if(k&&D){const v=e.target.value;if(k=="g0"||k=="g1")D.g[+k[1]]=num(v);else if(k=="p0"||k=="p1")D.pen[+k[1]]=num(v);else D[k]=v}});
+document.addEventListener("input",e=>{if(e.target.id=="eu"&&el("enet")){const v=e.target.value.trim();el("enet").textContent=v?(https(v)?"Detectado: "+net(v):"Debe empezar por https://"):"Sin enlace"}
+ const k=e.target.dataset.k;if(k&&D){const v=e.target.value;if(k=="g0"||k=="g1")D.g[+k[1]]=num(v);else if(k=="p0"||k=="p1")D.pen[+k[1]]=num(v);else D[k]=v}});
 document.addEventListener("change",async e=>{if(D&&e.target.dataset.tx){D.tx=e.target.checked;drawMatch();return}if(admin&&e.target.dataset.sec){const o=[...document.querySelectorAll("[data-sec]")].filter(c=>!c.checked).map(c=>c.dataset.sec);write(()=>general({ocultas:o}),"msg");return}if(e.target.id=="rf"&&e.target.files[0])el("ro").value=(await e.target.files[0].text()).replace(/[;,\t]+/g," ").trim()});
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.f){filter=d.f;render()}
@@ -229,6 +245,12 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(d.act=="sp"){const n=el("spn").value.trim().slice(0,80),u=el("spu").value.trim(),f=el("spf").files[0];if(!n){el("msg").textContent="Escribe el nombre del patrocinador.";return}
   if(!https(u)){el("msg").textContent="El enlace debe empezar por https://";return}
   if(await write(async()=>{const img=f?await logo(f):"";await NUBE.guardar("sponsors","s"+Date.now(),{nombre:n,url:u,img},false)},"msg"))render()}
+ if(d.editsp)editSponsor(d.editsp);
+ if(d.act=="saveSp"){const n=el("en").value.trim().slice(0,80),u=el("eu").value.trim(),f=el("ef").files[0];
+  if(!n){el("err").textContent="El nombre no puede quedar vacío.";return}
+  if(!https(u)){el("err").textContent="El enlace debe empezar por https://";return}
+  /* merge: solo cambia nombre y enlace; el logo se toca únicamente si se elige uno nuevo */
+  if(await write(async()=>{const x={nombre:n,url:u};if(f)x.img=await logo(f);await NUBE.guardar("sponsors",editSp,x,true)})){el("dlg").style.display="none";editSp=null;render()}}
  if(d.delsp&&confirm("¿Quitar este patrocinador?")){await write(()=>NUBE.borrar("sponsors",d.delsp),"msg");render()}
 });
 addEventListener("hashchange",()=>{render();el("nav").scrollIntoView()});
