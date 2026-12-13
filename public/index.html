@@ -65,7 +65,7 @@ footer{text-align:center;color:var(--m);padding:24px;font-style:italic;text-tran
 const G0={A:["Combo de Iker","La Banda del Gato y Rivas","JIB","Fundehuellas Osmon"],B:["Rolos JP","Paisas Cartago","Cotejos FS","La 27"],C:["Tribales","Tusa Checho y Corre","Medias WB","Amigos Otanche"]};
 const V="2026-12-11",S="2026-12-12";
 const BASE=[[V,"20:00","A",0,2],[V,"20:55","B",0,2],[V,"21:50","A",2,3],[V,"22:45","C",2,1],[V,"23:40","A",0,3],[S,"10:00","B",2,3],[S,"10:55","B",0,1],[S,"11:50","C",0,2],[S,"12:45","B",1,3],[S,"13:40","A",1,3],[S,"14:35","C",0,3],[S,"15:30","B",0,3],[S,"16:25","C",0,1],[S,"17:20","B",1,2],[S,"18:15","C",1,3],[S,"19:10","A",1,0],[S,"20:05","C",2,3],[S,"21:00","A",1,2]];
-const KO=[["c1","Cuartos 1"],["c2","Cuartos 2"],["c3","Cuartos 3"],["c4","Cuartos 4"],["s1","Semifinal 1"],["s2","Semifinal 2"],["t","Tercer puesto"],["f","Gran final"]];
+const KO=[["c1","Cuartos 1"],["c2","Cuartos 2"],["c3","Cuartos 3"],["c4","Cuartos 4"],["s1","Semifinal 1"],["s2","Semifinal 2"],["f","Gran final"]];
 const IDS=BASE.map((m,i)=>"p"+i).concat(KO.map(k=>k[0]));
 const DB={partidos:{},equipos:{},sponsors:{},config:{}};
 /* G0 = nombres de origen; G = nombres vigentes (el administrador puede cambiarlos: equipos/{A0..C3}.nombre). Solo cambia lo que se ve. */
@@ -113,7 +113,7 @@ function third(first){const{T,ok}=thirds();if(!ok)return{n:"Mejor tercero"};cons
 function result(id,win){const label=(win?"Ganador ":"Perdedor ")+id.toUpperCase();if(!done(id))return{n:label};const r=score(id),p=(P_(id).pen||[0,0]).map(num),d=(r[0]-r[1])||(p[0]-p[1]);if(!d)return{n:label};return sides(id)[(d>0)==win?0:1]}
 function sides(id){
  if(id[0]=="p"){const m=BASE[+id.slice(1)];return[3,4].map(j=>({n:G[m[2]][m[j]],key:m[2]+m[j]}))}
- return{c1:()=>[pos("A",0),third("A")],c2:()=>[pos("B",0),third("B")],c3:()=>[pos("C",0),pos("A",1)],c4:()=>[pos("B",1),pos("C",1)],s1:()=>[result("c1",1),result("c4",1)],s2:()=>[result("c2",1),result("c3",1)],t:()=>[result("s1",0),result("s2",0)],f:()=>[result("s1",1),result("s2",1)]}[id]();
+ return{c1:()=>[pos("A",0),third("A")],c2:()=>[pos("B",0),third("B")],c3:()=>[pos("C",0),pos("A",1)],c4:()=>[pos("B",1),pos("C",1)],s1:()=>[result("c1",1),result("c4",1)],s2:()=>[result("c2",1),result("c3",1)],f:()=>[result("s1",1),result("s2",1)]}[id]();
 }
 const phase=id=>id[0]=="p"?"Grupo "+BASE[+id.slice(1)][2]:KO.find(k=>k[0]==id)[1];
 const tag=id=>st(id)=="vivo"?'<span class="tag live">● EN VIVO</span>':done(id)?'<span class="tag">FINALIZADO</span>':'<span class="tag">PROGRAMADO</span>';
